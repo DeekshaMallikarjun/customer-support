@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  name     String?
+  email    String?   @unique
+  password String?
+  role     String    @default("agent")
+  messages Message[] @relation("AgentMessages")
+}
+
+model Customer {
+  id            String    @id @map("_id")
+  messages      Message[]
+  lastMessageAt DateTime  @default(now())
+
+  name       String?
+  email      String?
+  loanStatus String? @default("Pending")
+  loanAmount Int?
+
+  urgencyScore Int @default(0)
+}
+
+model CannedResponse {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  title   String
+  content String
+}
+
+model Message {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  body           String
+  timestamp      DateTime @default(now())
+  isFromCustomer Boolean  @default(true)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  agentId String? @db.ObjectId
+  agent   User?   @relation("AgentMessages", fields: [agentId], references: [id])
+
+  @@index([customerId])
+  @@index([timestamp])
+}
