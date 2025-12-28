@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { format } from "date-fns";
-import { Send, User as UserIcon, MessageSquare, Loader2, Info, X, Zap } from "lucide-react";
+import { Send, User as UserIcon, MessageSquare, Loader2, Info, X, Zap, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Message, Customer, CannedResponse } from "@/types";
 import { toast } from "sonner";
@@ -12,9 +12,10 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 interface ChatAreaProps {
   customerId: string | null;
+  onBack?: () => void;
 }
 
-export function ChatArea({ customerId }: ChatAreaProps) {
+export function ChatArea({ customerId, onBack }: ChatAreaProps) {
   const { mutate } = useSWRConfig();
   const [newMessage, setNewMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -90,6 +91,15 @@ export function ChatArea({ customerId }: ChatAreaProps) {
       <div className="flex flex-1 flex-col min-w-0">
         <div className="flex items-center justify-between border-b p-4 bg-white shrink-0">
           <div className="flex items-center gap-3">
+            {onBack && (
+              <button
+                onClick={onBack}
+                className="md:hidden p-2 -ml-2 rounded-full hover:bg-gray-100 text-gray-500"
+                title="Back to list"
+              >
+                <ArrowLeft size={20} />
+              </button>
+            )}
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 font-bold">
               {currentCustomer?.name?.[0] || "C"}
             </div>
